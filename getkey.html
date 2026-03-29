@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>h4ll0 w0rld | Get Key</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: #050000;
+    color: #cc0000;
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* Blood drip top */
+  .drip-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 60px;
+    display: flex;
+    gap: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .drip {
+    width: 18px;
+    background: #8b0000;
+    border-radius: 0 0 50% 50%;
+    animation: drip linear infinite;
+  }
+  @keyframes drip {
+    0% { height: 10px; opacity: 1; }
+    80% { height: 60px; opacity: 1; }
+    100% { height: 60px; opacity: 0; }
+  }
+
+  /* Fog overlay */
+  .fog {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(5,0,0,0.85) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Scanlines */
+  .scanlines {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 520px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* Skull icon */
+  .skull {
+    font-size: 64px;
+    animation: pulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #ff0000);
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px #ff0000); }
+    50% { transform: scale(1.08); filter: drop-shadow(0 0 40px #ff0000); }
+  }
+
+  /* Title */
+  .title {
+    font-family: 'Creepster', cursive;
+    font-size: 42px;
+    color: #cc0000;
+    text-align: center;
+    text-shadow: 0 0 30px #ff0000, 0 0 60px #880000;
+    animation: flicker 4s infinite;
+    letter-spacing: 3px;
+  }
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.4; }
+    97% { opacity: 1; }
+    98% { opacity: 0.2; }
+    99% { opacity: 1; }
+  }
+
+  .subtitle {
+    color: #660000;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* Main card */
+  .card {
+    width: 100%;
+    background: linear-gradient(145deg, #0d0000, #100000);
+    border: 1px solid #440000;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 0 40px rgba(180,0,0,0.2), inset 0 0 20px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-title {
+    font-family: 'Creepster', cursive;
+    font-size: 22px;
+    color: #cc0000;
+    text-shadow: 0 0 10px #ff0000;
+    border-bottom: 1px solid #330000;
+    padding-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px;
+    background: rgba(180,0,0,0.05);
+    border: 1px solid #330000;
+    border-radius: 8px;
+    transition: all 0.3s;
+  }
+  .step:hover {
+    background: rgba(180,0,0,0.12);
+    border-color: #660000;
+    transform: translateX(4px);
+  }
+
+  .step-num {
+    width: 30px;
+    height: 30px;
+    background: #8b0000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(180,0,0,0.5);
+  }
+
+  .step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .step-text strong {
+    color: #ff4444;
+    font-size: 13px;
+  }
+  .step-text span {
+    color: #888;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* Get Key Button */
+  .get-key-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #8b0000, #5a0000);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(180,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+  .get-key-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.4s;
+  }
+  .get-key-btn:hover::before { left: 100%; }
+  .get-key-btn:hover {
+    background: linear-gradient(135deg, #aa0000, #770000);
+    box-shadow: 0 4px 30px rgba(255,0,0,0.5);
+    transform: translateY(-2px);
+  }
+  .get-key-btn:active { transform: translateY(0); }
+
+  /* Key display box */
+  .key-box {
+    display: none;
+    background: #0a0000;
+    border: 1px solid #660000;
+    border-radius: 8px;
+    padding: 16px;
+    gap: 10px;
+    flex-direction: column;
+    animation: fadeIn 0.5s ease;
+  }
+  .key-box.show { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .key-label {
+    color: #660000;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .key-value {
+    background: #0d0000;
+    border: 1px solid #440000;
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: #ff4444;
+    font-size: 18px;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 3px;
+    text-align: center;
+    text-shadow: 0 0 10px #ff0000;
+    user-select: all;
+  }
+
+  .copy-btn {
+    padding: 10px;
+    background: #330000;
+    color: #ff4444;
+    border: 1px solid #660000;
+    border-radius: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .copy-btn:hover {
+    background: #550000;
+    color: #fff;
+  }
+  .copy-btn.copied {
+    background: #003300;
+    color: #00ff00;
+    border-color: #006600;
+  }
+
+  /* Warning */
+  .warning {
+    background: rgba(180,0,0,0.08);
+    border: 1px solid #440000;
+    border-radius: 8px;
+    padding: 14px;
+    color: #660000;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+  }
+  .warning span { color: #cc0000; }
+
+  /* Footer */
+  .footer {
+    color: #330000;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+
+  /* Particles */
+  .particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #8b0000;
+    border-radius: 50%;
+    animation: float linear infinite;
+    opacity: 0;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) translateX(30px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+<div class="fog"></div>
+<div class="scanlines"></div>
+<div class="drip-container" id="drips"></div>
+
+<div class="container">
+  <div class="skull">💀</div>
+
+  <div class="title">h4ll0 w0rld</div>
+  <div class="subtitle">⚰️ Wallhop Hub — Key System ⚰️</div>
+
+  <div class="card">
+    <div class="card-title">🔑 How to get your key</div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Click the button below</strong>
+        <span>Press "Get My Key" to reveal your access key for the hub.</span>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Copy the key</strong>
+        <span>Click the copy button or select the key text manually.</span>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>Paste in Roblox</strong>
+        <span>Open the hub in-game, paste your key in the input box and press Verify.</span>
+      </div>
+    </div>
+
+    <button class="get-key-btn" onclick="revealKey()">
+      ☠️ Get My Key
+    </button>
+
+    <div class="key-box" id="keyBox">
+      <div class="key-label">🗝️ Your Access Key</div>
+      <div class="key-value" id="keyValue">Wallhop_access</div>
+      <button class="copy-btn" id="copyBtn" onclick="copyKey()">
+        📋 Copy Key
+      </button>
+    </div>
+  </div>
+
+  <div class="warning">
+    ⚠️ <span>Do not share this key</span> with others.<br/>
+    This key is for <span>personal use only</span>.<br/>
+    Abuse will result in <span>permanent blacklist</span>.
+  </div>
+
+  <div class="footer">💀 h4ll0 w0rld | wallhop hub v4 💀</div>
+</div>
+
+<script>
+  // Blood drips
+  const dripsContainer = document.getElementById('drips');
+  for (let i = 0; i < 55; i++) {
+    const drip = document.createElement('div');
+    drip.className = 'drip';
+    drip.style.height = Math.random() * 20 + 5 + 'px';
+    drip.style.animationDuration = Math.random() * 3 + 2 + 's';
+    drip.style.animationDelay = Math.random() * 5 + 's';
+    drip.style.opacity = Math.random() * 0.7 + 0.3;
+    dripsContainer.appendChild(drip);
+  }
+
+  // Particles
+  const particlesContainer = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = Math.random() * 8 + 6 + 's';
+    p.style.animationDelay = Math.random() * 8 + 's';
+    p.style.width = Math.random() * 3 + 1 + 'px';
+    p.style.height = p.style.width;
+    particlesContainer.appendChild(p);
+  }
+
+  // Reveal key
+  function revealKey() {
+    const box = document.getElementById('keyBox');
+    box.classList.add('show');
+    document.querySelector('.get-key-btn').textContent = '✅ Key Revealed!';
+    document.querySelector('.get-key-btn').style.background = 'linear-gradient(135deg, #003300, #001a00)';
+    document.querySelector('.get-key-btn').style.color = '#00ff00';
+  }
+
+  // Copy key
+  function copyKey() {
+    const key = document.getElementById('keyValue').textContent;
+    navigator.clipboard.writeText(key).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✅ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 Copy Key';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
